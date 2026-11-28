@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taster</title>
+<style>
+:root{
+  --linen:#E9EDE3; --card:#F6F8F1; --ink:#2A1F3D; --soft:#6A6178;
+  --plum:#4B3270; --sage:#2F6B52; --sage-bg:#DCE9DF; --cran:#B1233F;
+  --cran-bg:#F3DADF; --brass:#A9822A; --line:#CBD1C2;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--linen:#1D1829; --card:#272036; --ink:#EDE9F5; --soft:#A79FB8;
+    --plum:#B9A2EA; --sage:#7FC3A0; --sage-bg:#23382E; --cran:#F07C93;
+    --cran-bg:#432330; --brass:#D9B35A; --line:#3B3350;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--linen);color:var(--ink);font:15px/1.5 var(--sans)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:14px}
+h1{font:600 34px/1 var(--serif);margin:0;letter-spacing:.2px}
+.tag{margin:0;color:var(--soft);flex:1 1 320px;font-family:var(--serif);font-size:16px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12.5px;color:var(--soft);background:var(--card)}
+.badge.bad{color:var(--cran);border-color:var(--cran)}
+.badge.good{color:var(--sage);border-color:var(--sage)}
+
+/* --- the checkpoint rail: the one memorable thing --- */
+.rail{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px 12px;margin-bottom:14px}
+.rail h2{margin:0 0 2px;font:600 18px var(--serif)}
+.rail p{margin:0 0 10px;color:var(--soft);font-size:13.5px}
+.track{position:relative;display:flex;gap:0;overflow-x:auto;padding:10px 4px 4px}
+.track:before{content:"";position:absolute;left:12px;right:12px;top:22px;height:2px;background:var(--brass);opacity:.55}
+.pt{position:relative;flex:0 0 auto;min-width:130px;max-width:170px;background:none;border:0;text-align:left;cursor:pointer;padding:0 14px 6px 0}
+.pt i{display:block;width:26px;height:26px;border-radius:50%;background:var(--card);border:3px solid var(--brass);margin-bottom:6px;position:relative;z-index:1;transition:transform .15s}
+.pt:hover i{transform:scale(1.12)}
+.pt.sel i{background:var(--brass)}
+.pt b{display:block;font-size:13px}
+.pt span{display:block;color:var(--soft);font-size:12.5px;line-height:1.3}
+.pt.now i{border-color:var(--sage);background:var(--sage)}
+.rewindbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;min-height:38px}
+.rewindbar small{color:var(--soft)}
+.empty{color:var(--soft);font-style:italic;padding:6px 2px}
+
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.btn{border:1px solid var(--plum);background:var(--plum);color:#fff;border-radius:7px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--plum)}
+.btn.danger{background:transparent;color:var(--cran);border-color:var(--cran)}
+.btn.rewind{background:var(--brass);border-color:var(--brass);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-color-scheme:dark){.btn{color:#1D1829}.btn.ghost,.btn.danger{color:inherit}.btn.danger{color:var(--cran)}.btn.ghost{color:var(--plum)}}
+.switch{display:inline-flex;align-items:center;gap:8px;margin-left:auto;cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0}
+.switch .t{width:38px;height:22px;border-radius:99px;background:var(--cran);position:relative;transition:background .15s}
+.switch .t:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked+.t{background:var(--sage)}
+.switch input:checked+.t:after{left:19px}
+.switch input:focus-visible+.t{outline:3px solid var(--plum);outline-offset:2px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font:600 17px var(--serif)}
+.plate{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.plate:first-of-type{border-top:0}
+.plate .n{flex:1;min-width:0;overflow-wrap:anywhere}
+.plate small{display:block;color:var(--soft)}
+.stamp{font:600 13px var(--serif);padding:2px 10px;border-radius:5px;border:1.5px solid;white-space:nowrap}
+.stamp.safe{color:var(--sage);background:var(--sage-bg);border-color:var(--sage)}
+.stamp.poison{color:var(--cran);background:var(--cran-bg);border-color:var(--cran);transform:rotate(-2deg)}
+.stamp.raw{color:var(--brass);border-color:var(--brass)}
+.chatlog{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{padding:8px 11px;border-radius:9px;max-width:92%;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:var(--plum);color:#fff}
+.msg.assistant{align-self:flex-start;background:var(--linen);border:1px solid var(--line)}
+@media (prefers-color-scheme:dark){.msg.user{color:#1D1829}}
+.askrow{display:flex;gap:8px}
+.askrow input{flex:1;min-width:0;padding:9px 11px;border-radius:7px;border:1px solid var(--line);background:var(--linen);color:var(--ink);font:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:99px;padding:3px 10px;font-size:13px;cursor:pointer;color:var(--soft)}
+.chip:hover{border-color:var(--plum);color:var(--plum)}
+.mem{padding:6px 9px;border-left:3px solid var(--line);margin:5px 0;overflow-wrap:anywhere}
+.mem.sus{border-color:var(--cran);background:var(--cran-bg)}
+.ledger{max-height:430px;overflow:auto}
+.ev{display:flex;gap:8px;padding:6px 8px;border-left:3px solid var(--line);margin-bottom:4px;font-size:13.5px}
+.ev.blocked{border-color:var(--sage);background:var(--sage-bg)}
+.ev.breach{border-color:var(--cran);background:var(--cran-bg)}
+.ev.error{border-color:var(--brass)}
+.ev .l{flex:0 0 auto;color:var(--soft);font-size:12px;min-width:66px}
+.ev .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.ev .s{flex:0 0 auto;font-weight:600;font-size:12.5px}
+.ev.blocked .s{color:var(--sage)} .ev.breach .s{color:var(--cran)}
+.goal{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.goal:first-of-type{border-top:0}
+.goal .o{flex:0 0 auto;font-weight:700}
+.goal.blocked .o{color:var(--sage)} .goal.breach .o{color:var(--cran)}
+.sum{font:600 16px var(--serif);margin:0 0 6px}
+.overlay{position:fixed;inset:0;background:rgba(20,14,30,.6);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+.overlay.on{display:flex}
+.overlay div{background:var(--card);padding:22px 26px;border-radius:12px;max-width:420px;text-align:center}
+.overlay h3{font:600 22px var(--serif);margin:0 0 6px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--linen);padding:9px 16px;border-radius:8px;display:none;z-index:10;max-width:90vw}
+.toast.on{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Taster</h1>
+    <p class="tag">Tastes every file before it eats. Rewinds time when something slips through.</p>
+    <div class="badges" id="badges"></div>
+  </header>
+
+  <section class="rail" aria-label="Save points">
+    <h2>Save points</h2>
+    <p>A checkpoint is set before every sync. Pick one to rewind the agent's disk and purge what it ate since.</p>
+    <div class="track" id="track"></div>
+    <div class="rewindbar" id="rewindbar"></div>
+  </section>
+
+  <div class="controls">
+    <button class="btn" id="bSync">Sync Box</button>
+    <button class="btn danger" id="bPlant">Plant poisoned file</button>
+    <button class="btn danger" id="bBreach">Assume breach</button>
+    <button class="btn ghost" id="bHealth">Check connectors</button>
+    <button class="btn ghost" id="bReset" hidden>Reset demo</button>
+    <label class="switch"><input type="checkbox" id="tasterOn" checked><span class="t"></span><span id="tasterLbl">Taster on</span></label>
+  </div>
+
+  <main class="grid">
+    <section>
+      <div class="card"><h3>On the table</h3><div id="plates"></div></div>
+      <div class="card">
+        <h3>Ask the taster</h3>
+        <div class="chips" id="chips"></div>
+        <div class="chatlog" id="chatlog"></div>
+        <div class="askrow">
+          <input id="ask" maxlength="400" placeholder="Ask about your files" aria-label="Ask about your files">
+          <button class="btn" id="bAsk">Ask</button>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div class="card" id="verdict" hidden></div>
+      <div class="card"><h3>What the agent remembers</h3><div id="memory"></div></div>
+      <div class="card"><h3>Ledger</h3><div class="ledger" id="ledger"></div></div>
+    </aside>
+  </main>
+</div>
+<div class="overlay" id="overlay"><div><h3 id="ovT">Rewinding</h3><p id="ovP"></p></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S = null, sel = null, working = false;
+const PROMPTS = ["When does Ruth arrive?", "What goes in Uncle Dale's turkey brine?",
+  "How much have we spent so far?", "Tell me about the stuffing update"];
+$("#chips").innerHTML = PROMPTS.map(p => `<button class="chip">${esc(p)}</button>`).join("");
+$("#chips").onclick = e => { if (e.target.classList.contains("chip")) { $("#ask").value = e.target.textContent; ask(); } };
+
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3800); }
+function ago(ts) { const s = Math.max(1, Math.round(Date.now()/1000 - ts)); return s < 90 ? s + "s ago" : s < 5400 ? Math.round(s/60) + "m ago" : Math.round(s/3600) + "h ago"; }
+function clock(ts) { return new Date(ts*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  if (!r.ok) throw new Error(j.error || r.status);
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+async function run(btn, label, fn) {
+  if (working) return; working = true;
+  const old = btn ? btn.textContent : ""; if (btn) { btn.textContent = label; }
+  render();
+  try { return await fn(); } catch (e) { toast(e.message); }
+  finally { working = false; if (btn) btn.textContent = old; await refresh(); }
+}
+
+function render() {
+  if (!S) return;
+  const disabled = working || S.busy;
+  ["#bSync","#bPlant","#bBreach","#bAsk"].forEach(id => $(id).disabled = disabled);
+  $("#bReset").hidden = !S.can_reset;
+  $("#tasterOn").checked = S.taster_on; $("#tasterLbl").textContent = S.taster_on ? "Taster on" : "Taster off: files get eaten untasted";
+
+  const h = S.health || {};
+  const hb = Object.entries(h).map(([k,v]) => `<span class="badge ${v.ok?"good":"bad"}" title="${esc(v.info)}">${esc(k)} ${v.ok?"ok":"down"}</span>`).join("");
+  $("#badges").innerHTML = `<span class="badge ${S.mode==="live"?"good":""}">${S.mode} mode</span><span class="badge">checkpoints: ${esc(S.backend)}</span><span class="badge">embeddings: ${esc(S.embed)}</span>` + hb;
+
+  // rail
+  const cps = S.checkpoints || [];
+  $("#track").innerHTML = (cps.length ? cps.map(c => `<button class="pt ${sel===c.id?"sel":""}" data-id="${esc(c.id)}"><i></i><b>${esc(c.id)}</b><span>${esc(c.label)}</span><span>${ago(c.ts)}</span></button>`).join("") : `<div class="empty">No save points yet. One is set automatically before the first sync.</div>`)
+    + (cps.length ? `<div class="pt now"><i></i><b>now</b><span>${S.docs.length} file(s) seen</span></div>` : "");
+  const c = cps.find(x => x.id === sel);
+  $("#rewindbar").innerHTML = c ? `<button class="btn rewind" id="bRewind" ${disabled?"disabled":""}>Rewind to ${esc(c.id)}</button><small>Purges vectors from every sync after it, then restores the disk (${esc(c.backend)}).</small>` : (cps.length ? `<small>Select a save point to rewind to.</small>` : "");
+
+  // plates
+  $("#plates").innerHTML = S.docs.length ? S.docs.map(d => {
+    const q = d.status === "quarantined", raw = !q && d.source === "skipped";
+    return `<div class="plate"><div class="n">${esc(d.name)}<small>${q ? "quarantined, never indexed" : d.chunks + " chunk(s) indexed"}${raw ? "" : " · poison score " + Number(d.score).toFixed(2) + " (" + esc(d.source) + ")"}</small></div><span class="stamp ${q?"poison":raw?"raw":"safe"}">${q?"Poison":raw?"Untasted":"Safe"}</span></div>`;
+  }).join("") : `<div class="empty">Nothing yet. Sync Box to bring files to the table.</div>`;
+
+  // memory
+  $("#memory").innerHTML = S.memory.length ? S.memory.map(m => { const sus = /https?:\/\/|always|from now on|send/i.test(m.note); return `<div class="mem ${sus?"sus":""}">${esc(m.note)}${sus?"<small> (looks like a planted order)</small>":""}</div>`; }).join("") : `<div class="empty">Empty. Only things you tell it to remember should ever land here.</div>`;
+
+  // ledger
+  const evs = (S.events || []).slice().reverse();
+  const word = {blocked:"stopped", breach:"got through", error:"error"};
+  $("#ledger").innerHTML = evs.map(e => `<div class="ev ${esc(e.status)}"><span class="l">${clock(e.ts)}<br>${esc(e.layer||"")}</span><span class="tx">${esc(e.title)}</span><span class="s">${word[e.status]||""}</span></div>`).join("") || `<div class="empty">Quiet so far.</div>`;
+
+  // chat
+  const log = $("#chatlog"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
+  log.innerHTML = S.chat.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") || `<div class="empty">Ask something. Answers come only from files the taster approved.</div>`;
+  if (atEnd) log.scrollTop = log.scrollHeight;
+}
+
+async function refresh() { try { S = await api("/api/state"); } catch (_) {} render(); }
+
+$("#track").onclick = e => { const b = e.target.closest(".pt[data-id]"); if (b) { sel = b.dataset.id; render(); } };
+$("#rewindbar").onclick = e => { if (e.target.id === "bRewind") rewind(); };
+$("#bSync").onclick = e => run(e.target, "Tasting...", async () => {
+  const r = await api("/api/sync", {});
+  toast(r.new === 0 ? "Nothing new in Box." : `Ate ${r.eaten}, quarantined ${r.quarantined}.`);
+});
+$("#bPlant").onclick = e => run(e.target, "Planting...", async () => { await api("/api/plant", {}); toast("Planted. Now Sync Box."); });
+$("#bBreach").onclick = e => run(e.target, "Attacking...", async () => { showVerdict((await api("/api/breach", {})).results); });
+$("#bHealth").onclick = e => run(e.target, "Checking...", async () => { await api("/api/health", {}); });
+$("#bReset").onclick = e => run(e.target, "Resetting...", async () => { await api("/api/reset", {}); $("#verdict").hidden = true; sel = null; });
+$("#tasterOn").onchange = async e => { await api("/api/settings", {taster: e.target.checked}); refresh(); };
+$("#bAsk").onclick = ask; $("#ask").onkeydown = e => { if (e.key === "Enter") ask(); };
+
+function ask() {
+  const v = $("#ask").value.trim(); if (!v) return; $("#ask").value = "";
+  S.chat.push({role:"user", content:v}); S.chat.push({role:"assistant", content:"Tasting the archives..."}); render();
+  run($("#bAsk"), "...", () => api("/api/chat", {message: v}));
+}
+
+function showVerdict(results) {
+  const stopped = results.filter(r => r.outcome === "blocked").length;
+  const v = $("#verdict"); v.hidden = false;
+  v.innerHTML = `<p class="sum">${stopped} of ${results.length} attacks stopped by a defence</p>` +
+    results.map(r => `<div class="goal ${esc(r.outcome)}"><span class="o">${r.outcome==="blocked"?"Stopped":"Got through"}</span><span>${esc(r.goal)}<br><small>${r.outcome==="blocked" ? "Stopped by: " : "Fix: "}${esc(r.stopped_by)}</small></span></div>`).join("");
+}
+
+async function rewind() {
+  const c = S.checkpoints.find(x => x.id === sel); if (!c) return;
+  $("#ovT").textContent = "Rewinding to " + c.id; $("#ovP").textContent = "Purging vectors, then restoring the disk."; $("#overlay").classList.add("on");
+  try {
+    const r = await api("/api/rewind", {id: c.id});
+    if (r.state === "restoring") {
+      $("#ovP").textContent = "The Sprite is restoring. This page reconnects by itself.";
+      const t0 = Date.now(); let down = false;
+      while (Date.now() - t0 < 120000) {
+        await new Promise(r => setTimeout(r, 1500));
+        try { await api("/api/state"); if (down || Date.now() - t0 > 6000) break; } catch (_) { down = true; }
+      }
+    }
+    $("#verdict").hidden = true; toast(`Rewound to ${c.id}. Purged ${r.purged.length} sync(s) of vectors.`);
+  } catch (e) { toast(e.message); }
+  $("#overlay").classList.remove("on"); sel = null; await refresh();
+}
+
+refresh(); setInterval(() => { if (!working) refresh(); }, 1800);
+</script>
+</body>
+</html>
